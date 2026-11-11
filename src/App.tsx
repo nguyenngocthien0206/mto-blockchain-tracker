@@ -1,4 +1,5 @@
-import type { ReactElement } from 'react'
+import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useState, type ReactElement } from 'react'
 import { Route, Routes } from 'react-router'
 import { useAuth } from './auth/AuthContext'
 import { AuthProvider } from './auth/AuthProvider'
@@ -17,8 +18,11 @@ import { NotFoundPage } from './pages/NotFoundPage'
 import { OverviewPage } from './pages/OverviewPage'
 import { PendingApprovalPage } from './pages/PendingApprovalPage'
 import { ProgressPage } from './pages/ProgressPage'
+import { ShipmentCreatePage } from './pages/ShipmentCreatePage'
+import { ShipmentDetailPage } from './pages/ShipmentDetailPage'
 import { ShipmentsPage } from './pages/ShipmentsPage'
 import { ConfigMissingScreen, LoadingScreen, ProfileErrorScreen } from './pages/StatusScreens'
+import { SelectedShipmentProvider } from './shipments/SelectedShipment'
 
 /** Wraps a page so only the roles listed for its menu item can open it. */
 function guarded(path: string, page: ReactElement) {
@@ -29,6 +33,12 @@ function guarded(path: string, page: ReactElement) {
 /** Everything inside the router, driven by the sign-in state. */
 export function AppRoutes() {
   const { status } = useAuth()
+  const queryClient = useQueryClient()
+
+  // Never show one account's cached data to the next person on this browser.
+  useEffect(() => {
+    if (status === 'signed_out') queryClient.clear()
+  }, [status, queryClient])
 
   if (status === 'loading') return <LoadingScreen />
   // Signed out: the sign-in page shows on whatever URL was opened, so after
@@ -38,28 +48,44 @@ export function AppRoutes() {
   if (status === 'pending') return <PendingApprovalPage />
 
   return (
-    <Routes>
-      <Route element={<AppLayout />}>
-        <Route index element={<OverviewPage />} />
-        <Route path="shipments" element={<ShipmentsPage />} />
-        <Route path="documents" element={<DocumentsPage />} />
-        <Route path="progress" element={<ProgressPage />} />
-        <Route path="fees" element={<FeesPage />} />
-        <Route path="ledger" element={<LedgerPage />} />
-        <Route path="integrity" element={<IntegrityPage />} />
-        <Route path="accounts" element={guarded('/accounts', <AccountsPage />)} />
-        <Route path="demo-tools" element={guarded('/demo-tools', <DemoToolsPage />)} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+    <SelectedShipmentProvider>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route index element={<OverviewPage />} />
+          <Route path="shipments" element={<ShipmentsPage />} />
+          <Route
+            path="shipments/new"
+            element={
+              <RequireRole roles={['mto']}>
+                <ShipmentCreatePage />
+              </RequireRole>
+            }
+          />
+          <Route path="shipments/:id" element={<ShipmentDetailPage />} />
+          <Route path="documents" element={<DocumentsPage />} />
+          <Route path="progress" element={<ProgressPage />} />
+          <Route path="fees" element={<FeesPage />} />
+          <Route path="ledger" element={<LedgerPage />} />
+          <Route path="integrity" element={<IntegrityPage />} />
+          <Route path="accounts" element={guarded('/accounts', <AccountsPage />)} />
+          <Route path="demo-tools" element={guarded('/demo-tools', <DemoToolsPage />)} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </SelectedShipmentProvider>
   )
 }
 
 export function App() {
+  const [queryClient] = useState(
+    () => new QueryClient({ defaultOptions: { queries: { staleTime: 10_000, retry: 1 } } }),
+  )
   if (!supabase) return <ConfigMissingScreen />
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <AppRoutes />
+      </AuthProvider>
+    </QueryClientProvider>
   )
 }
