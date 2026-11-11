@@ -7,6 +7,7 @@ import { AuthContext, type AuthContextValue } from '../auth/AuthContext'
 import type { Profile } from '../lib/api'
 import type { Role } from '../lib/roles'
 import { SelectedShipmentProvider } from '../shipments/SelectedShipment'
+import { ToastProvider } from '../components/Toasts'
 
 export function makeProfile(overrides: Partial<Profile> = {}): Profile {
   return {
@@ -57,9 +58,11 @@ export function renderWithAuth(ui: ReactElement, auth: AuthContextValue, path = 
     ...render(
       <QueryClientProvider client={queryClient}>
         <AuthContext.Provider value={auth}>
-          <SelectedShipmentProvider>
-            <MemoryRouter initialEntries={[path]}>{content}</MemoryRouter>
-          </SelectedShipmentProvider>
+          <ToastProvider>
+            <SelectedShipmentProvider>
+              <MemoryRouter initialEntries={[path]}>{content}</MemoryRouter>
+            </SelectedShipmentProvider>
+          </ToastProvider>
         </AuthContext.Provider>
       </QueryClientProvider>,
     ),

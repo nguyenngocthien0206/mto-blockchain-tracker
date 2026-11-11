@@ -1,7 +1,43 @@
 // Test data shaped like Supabase rows, built from the real sample shipment
 // (docs/sample-shipment-A56FX30735.json, allowed for client tests by SPEC section 14).
 import sample from '../../docs/sample-shipment-A56FX30735.json'
-import type { Container, Fee, ShipmentDetail, ShipmentListItem, Stage } from '../lib/types'
+import type { Adjustment, Container, DocumentRow, Fee, ShipmentDetail, ShipmentListItem, Stage } from '../lib/types'
+
+export function makeDocument(overrides: Partial<DocumentRow> = {}): DocumentRow {
+  return {
+    id: 'doc-1',
+    shipment_id: 'ship-1',
+    stage_id: 'stage-GD0',
+    doc_type: 'commercial_invoice',
+    title: 'Commercial Invoice',
+    issuer: 'Shandong Jinyu',
+    issued_date: '2025-11-01',
+    note: null,
+    uploaded_by: 'mto-1',
+    uploaded_at: '2025-11-06T03:00:00Z',
+    uploader: { id: 'mto-1', email: 'mto@example.com', full_name: 'Nhân Viên MTO', role: 'mto' },
+    files: [
+      { id: 'f-1', document_id: 'doc-1', page_no: 1, storage_path: 'ship-1/stage-GD0/u1-ci-1.pdf', file_sha256: 'a'.repeat(64), file_name: 'ci-1.pdf', size_bytes: 1000 },
+    ],
+    ...overrides,
+  }
+}
+
+export function makeAdjustment(overrides: Partial<Adjustment> = {}): Adjustment {
+  return {
+    id: 'adj-1',
+    shipment_id: 'ship-1',
+    stage_id: 'stage-GD0',
+    old_content: 'Consignee cũ',
+    new_content: 'Consignee mới',
+    reason: 'Sai chính tả',
+    created_by: 'customer-1',
+    author_role: 'customer',
+    created_at: '2025-11-08T03:00:00Z',
+    author: { id: 'customer-1', email: 'khach@example.com', full_name: 'Nguyễn Khách', role: 'customer' },
+    ...overrides,
+  }
+}
 
 export { sample }
 
