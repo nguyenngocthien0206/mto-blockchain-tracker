@@ -130,6 +130,6 @@ docs/              đặc tả và dữ liệu lô hàng mẫu
 
 ## Tiến độ
 
-Đã xong M0 (khung app), M1 (sổ cái phía trình duyệt), M2 (cơ sở dữ liệu), M3 (đăng ký, đăng nhập, cấp vai trò), M4 (lô hàng, form tạo lô, nhân bản, Tổng quan) và M5 (chứng từ nhiều trang, tiến độ, cập nhật thời gian thực). Trang Chi phí, Sổ cái, Kiểm tra toàn vẹn và Công cụ trình diễn làm ở các mốc sau (SPEC mục 12).
+Đã xong M0 (khung app), M1 (sổ cái phía trình duyệt), M2 (cơ sở dữ liệu), M3 (đăng ký, đăng nhập, cấp vai trò), M4 (lô hàng, form tạo lô, nhân bản, Tổng quan), M5 (chứng từ nhiều trang, tiến độ, cập nhật thời gian thực) và M6 (chi phí, xác nhận thanh toán). Trang Sổ cái, Kiểm tra toàn vẹn và Công cụ trình diễn làm ở các mốc sau (SPEC mục 12).
 
 Test (`npm test`) không bao giờ kết nối Supabase, kể cả khi có `.env.local`: `vite.config.ts` để trống biến môi trường Supabase lúc chạy test. Hướng dẫn triển khai lên Vercel và mục "Nhập lô hàng mẫu" sẽ được thêm vào README ở các mốc tương ứng.
