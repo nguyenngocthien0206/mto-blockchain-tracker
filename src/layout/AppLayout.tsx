@@ -133,7 +133,7 @@ export function AppLayout() {
           >
             <Menu className="size-5" aria-hidden />
           </button>
-          <ShipmentPicker shipments={[]} />
+          <ShipmentPicker />
           <UserMenu />
         </header>
 
