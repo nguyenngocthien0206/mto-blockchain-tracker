@@ -429,3 +429,14 @@ Các quyết định chốt với nhóm sau lần đọc SPEC đầu tiên (11/2
 45. **Chưa đăng nhập và chờ cấp quyền.** Chưa đăng nhập thì mọi đường dẫn đều hiện trang đăng nhập, đăng nhập xong ở lại đúng trang đã mở. Màn hình chờ cấp quyền có nút "Kiểm tra lại" và tự kiểm tra lại khi người dùng quay lại tab; không có Realtime cho `profiles`.
 46. **Trang không thuộc vai trò.** Menu chỉ hiện mục của vai trò hiện tại. Mở thẳng đường dẫn của trang không thuộc vai trò (ví dụ khách hàng mở `/accounts`) thì hiện "Bạn không có quyền xem trang này".
 47. **Quản lý tài khoản.** Đổi vai trò bằng ô chọn, có hộp thoại xác nhận trong trang, có lựa chọn "Chờ cấp quyền" để thu hồi. Ô chọn của chính admin bị khoá kèm lý do khi đó là admin duy nhất. Người chờ cấp quyền nằm trên cùng, mới nhất trước.
+
+### Bổ sung khi làm M4
+
+48. **Nháp form tạo lô.** Form "Tạo lô hàng mới" tự lưu vào localStorage của trình duyệt đang nhập (khoá `mto.shipmentDraft.v1`), chỉ bắt đầu lưu khi người dùng đã nhập hoặc chuyển bước. Mở lại trang thì hiện "Đang dùng bản nháp lưu lúc ..." kèm nút "Xoá nháp". Lưu thành công hoặc Huỷ thì nháp bị xoá. Nháp không lên database; trình duyệt chặn localStorage thì form vẫn chạy, chỉ không có nháp.
+49. **Lấy dữ liệu ở giao diện.** Dùng TanStack Query. Khoá: `['shipments', 'list']`, `['shipments', 'detail', id]`, `['ledger', 'recent', id]`, `['profiles', 'customers']`. Mỗi RPC thành công thì làm mới mọi khoá `shipments` và `ledger`; Realtime (M5) chỉ cần làm mới đúng các khoá đó. Đăng xuất thì xoá toàn bộ cache.
+50. **Sửa ở trang chi tiết lô.** MTO sửa được thông tin lô, container, kế hoạch và biểu phí ngay trên trang chi tiết; mỗi thao tác gọi RPC tương ứng ngay khi bấm Lưu. Đổi thứ tự giai đoạn bằng nút lên, xuống (GD0 đứng yên). Sửa thông tin chỉ gửi các trường thay đổi. Khách hàng và admin chỉ xem.
+51. **Định dạng tiền.** VND như `49.150.263 VND`; USD theo cùng kiểu Việt Nam, luôn 2 chữ số thập phân: `2.568,59 USD` (giống ghi chú trong file mẫu).
+52. **Danh sách lô hàng.** Lọc theo trạng thái; ô tìm khớp mã lô, số B/L, tên công ty, họ tên hoặc email khách hàng, không phân biệt hoa thường và dấu tiếng Việt.
+53. **Lô đang chọn.** Mở trang chi tiết lô thì lô đó thành lô đang chọn ở thanh trên. Ở Tổng quan, bấm mã lô trong bảng để chọn; chọn "Tất cả lô hàng" để về bảng.
+54. **Mẫu kế hoạch.** Form tạo lô điền sẵn 6 giai đoạn của mục 6 kèm mô tả ngắn và chứng từ bắt buộc; ngày kế hoạch để trống cho MTO điền.
+55. **Loại container.** `40SD96` hiển thị là "40' HC (40SD96)" (điểm 6); loại khác hiển thị nguyên văn.
