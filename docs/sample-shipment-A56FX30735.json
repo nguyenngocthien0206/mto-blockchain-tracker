@@ -1,0 +1,437 @@
+{
+  "_note": "Số liệu lấy từ bộ chứng từ thật của lô B/L A56FX30735, dùng để nhập tay qua form Tạo lô hàng mới khi tập demo và làm dữ liệu test phía client. App KHÔNG tự nạp file này. Trường gia_dinh: true là số liệu nhóm tự đặt.",
+  "shipment": {
+    "bl_no": "A56FX30735",
+    "customer": "JINYU (VIETNAM) TIRE CO., LTD",
+    "shipper": "SHANDONG JINYU RUBBER TECHNOLOGY CO., LTD",
+    "consignee": "JINYU (VIETNAM) TIRE CO., LTD",
+    "delivery_address": "Lô 09-2, đường N8, KCN Phước Đông, xã Hưng Thuận, tỉnh Tây Ninh",
+    "carrier": "Interasia Lines (tàu WAN HAI 296)",
+    "vessel_voyage": "WAN HAI 296 / S049",
+    "port_of_loading": "Shanghai, China",
+    "port_of_discharge": "Cát Lái, TP. Hồ Chí Minh",
+    "container_count": 5,
+    "container_type": "40' (40SD96)",
+    "packages": 12,
+    "gross_weight_kg": 44635,
+    "net_weight_kg": 39811,
+    "volume_cbm": 225.37,
+    "goods": "Kết cấu thép, khung đỡ thiết bị (cấu kiện tiền chế, 392 m2) dùng trong nhà xưởng sản xuất lốp xe",
+    "hs_code": "73089020",
+    "contract_no": "JYVN-2024(02)-02-79",
+    "contract_date": "2024-11-09",
+    "invoice_no": "JYVN-2024(02)-02-79-3",
+    "invoice_date": "2025-11-01",
+    "invoice_value_usd": 130539,
+    "incoterm": "FOB Shanghai",
+    "sea_freight_forwarder": "Realogistics International (Qingdao) Co., Ltd",
+    "customs_declaration_no": "107707969130",
+    "customs_type": "E13",
+    "customs_office": "Hải quan KCN Trảng Bàng (PDONGTBTN)",
+    "customs_value_vnd": 3476104712.85,
+    "customs_exchange_rate": 26115,
+    "import_duty": "Không chịu thuế (XNK32: hàng từ nước ngoài vào khu phi thuế quan)",
+    "vat": "Không chịu thuế (VK130)",
+    "bonded_transport_destination": "45F2CF2",
+    "transport_modes": [
+      "sea",
+      "road"
+    ],
+    "final_destination": "Nhà máy JINYU, KCN Phước Đông, Tây Ninh"
+  },
+  "containers": [
+    {
+      "no": "BHCU4999983",
+      "type": "40SD96",
+      "seal": "IAAH919873",
+      "packages": 2,
+      "gross_kg": 12270,
+      "cbm": 51.18
+    },
+    {
+      "no": "IAAU1016794",
+      "type": "40SD96",
+      "seal": "IAAH919877",
+      "packages": 2,
+      "gross_kg": 9535,
+      "cbm": 40.6
+    },
+    {
+      "no": "IAAU1756260",
+      "type": "40SD96",
+      "seal": "IAAH919851",
+      "packages": 2,
+      "gross_kg": 11810,
+      "cbm": 45.94
+    },
+    {
+      "no": "IAAU1909708",
+      "type": "40SD96",
+      "seal": "IAAH919853",
+      "packages": 2,
+      "gross_kg": 5800,
+      "cbm": 49.83
+    },
+    {
+      "no": "TCKU6026770",
+      "type": "40SD96",
+      "seal": "IAAH919878",
+      "packages": 4,
+      "gross_kg": 5220,
+      "cbm": 37.82
+    }
+  ],
+  "stages": [
+    {
+      "code": "GD0",
+      "order": 0,
+      "name": "Chốt kế hoạch vận chuyển",
+      "description": "MTO và khách hàng thống nhất lịch trình, các giai đoạn và biểu phí. Sau khi khoá, kế hoạch và biểu phí không sửa được nữa.",
+      "planned_date": "2025-11-07",
+      "planned_source": "Ngày invoice cước của Realogistics",
+      "required_doc_types": [
+        "commercial_invoice",
+        "packing_list"
+      ]
+    },
+    {
+      "code": "GD1",
+      "order": 1,
+      "name": "Hàng xếp lên tàu tại Shanghai",
+      "description": "Hàng lên tàu WAN HAI 296 / S049, hãng tàu phát hành B/L.",
+      "planned_date": "2025-11-07",
+      "planned_source": "ETD 11-7 trên invoice Realogistics",
+      "required_doc_types": [
+        "bill_of_lading"
+      ]
+    },
+    {
+      "code": "GD2",
+      "order": 2,
+      "name": "Hàng đến cảng Cát Lái",
+      "description": "Tàu cập cảng, hãng tàu gửi Arrival Notice và bảng local charges.",
+      "planned_date": "2025-11-14",
+      "planned_source": "ETA trên invoice Realogistics",
+      "required_doc_types": [
+        "arrival_notice"
+      ]
+    },
+    {
+      "code": "GD3",
+      "order": 3,
+      "name": "Thông quan nhập khẩu",
+      "description": "Mở tờ khai, nhận kết quả phân luồng và thông quan tại Hải quan KCN Trảng Bàng.",
+      "planned_date": "2025-11-15",
+      "gia_dinh": true,
+      "required_doc_types": [
+        "customs_declaration"
+      ]
+    },
+    {
+      "code": "GD4",
+      "order": 4,
+      "name": "Lấy lệnh giao hàng (D/O)",
+      "description": "Thanh toán local charges, nhận D/O và mã nhận container.",
+      "planned_date": "2025-11-15",
+      "gia_dinh": true,
+      "required_doc_types": [
+        "delivery_order"
+      ]
+    },
+    {
+      "code": "GD5",
+      "order": 5,
+      "name": "Giao hàng tại nhà máy Tây Ninh",
+      "description": "Vận chuyển bảo thuế 5 container từ Cát Lái về KCN Phước Đông, hai bên ký biên bản giao nhận.",
+      "planned_date": "2025-11-17",
+      "gia_dinh": true,
+      "required_doc_types": [
+        "delivery_receipt"
+      ]
+    }
+  ],
+  "documents": [
+    {
+      "code": "CT01",
+      "stage": "GD0",
+      "title": "Purchase Contract (trang 1/4)",
+      "issuer": "Shandong Jinyu / Jinyu Vietnam",
+      "issued_date": "2024-11-09",
+      "file_name": "1.1 PURCHASE CONTRACT.png",
+      "note": "Ký 09/11/2024.",
+      "doc_type": "purchase_contract"
+    },
+    {
+      "code": "CT02",
+      "stage": "GD0",
+      "title": "Purchase Contract (trang 2/4)",
+      "issuer": "Shandong Jinyu / Jinyu Vietnam",
+      "issued_date": "2024-11-09",
+      "file_name": "1.2 PURCHASE CONTRACT.png",
+      "note": "Tổng giá trị hợp đồng 3.901.945 USD, 14 hạng mục; lô này là một phần.",
+      "doc_type": "purchase_contract"
+    },
+    {
+      "code": "CT03",
+      "stage": "GD0",
+      "title": "Purchase Contract (trang 3/4)",
+      "issuer": "Shandong Jinyu / Jinyu Vietnam",
+      "issued_date": "2024-11-09",
+      "file_name": "1.3 PURCHASE CONTRACT.png",
+      "note": "FOB cảng chính Trung Quốc, đích Cát Lái; giao trước 15/01/2026.",
+      "doc_type": "purchase_contract"
+    },
+    {
+      "code": "CT04",
+      "stage": "GD0",
+      "title": "Purchase Contract (trang 4/4)",
+      "issuer": "Shandong Jinyu / Jinyu Vietnam",
+      "issued_date": "2024-11-09",
+      "file_name": "1.4 PURCHASE CONTRACT.png",
+      "note": "T/T: 15% sau khi ký phụ lục, phần còn lại trong 3 tháng.",
+      "doc_type": "purchase_contract"
+    },
+    {
+      "code": "CT05",
+      "stage": "GD0",
+      "title": "Commercial Invoice",
+      "issuer": "Shandong Jinyu",
+      "issued_date": "2025-11-01",
+      "file_name": "2.1 COMMERCIAL INVOICE - PACKING LIST.png",
+      "note": "JYVN-2024(02)-02-79-3: 1 set, 130.539 USD FOB Shanghai.",
+      "doc_type": "commercial_invoice"
+    },
+    {
+      "code": "CT06",
+      "stage": "GD0",
+      "title": "Packing List",
+      "issuer": "Shandong Jinyu",
+      "issued_date": "2025-11-01",
+      "file_name": "2.2 COMMERCIAL INVOICE - PACKING LIST.png",
+      "note": "N.W 39.811 kg, G.W 44.635 kg, 12 kiện, 225,37 CBM.",
+      "doc_type": "packing_list"
+    },
+    {
+      "code": "CT07",
+      "stage": "GD1",
+      "title": "Bill of Lading A56FX30735",
+      "issuer": "IAL International Shipping Agency (đại lý Interasia)",
+      "issued_date": "2025-11-08",
+      "file_name": "3.1 BillOfLading.png",
+      "note": "Laden on board 08/11/2025; ghi FREIGHT COLLECT.",
+      "doc_type": "bill_of_lading"
+    },
+    {
+      "code": "CT08",
+      "stage": "GD1",
+      "title": "Bill of Lading, danh sách đính kèm",
+      "issuer": "IAL International Shipping Agency (đại lý Interasia)",
+      "issued_date": "2025-11-08",
+      "file_name": "3.2 BillOfLading.png",
+      "note": "Mô tả hàng, HS 730890.",
+      "doc_type": "bill_of_lading"
+    },
+    {
+      "code": "CT09",
+      "stage": "GD1",
+      "title": "Invoice cước biển và bảo hiểm",
+      "issuer": "Realogistics International (Qingdao)",
+      "issued_date": "2025-11-07",
+      "file_name": "7 Invoice Ship.png",
+      "note": "2.425 USD cước + 143,59 USD bảo hiểm = 2.568,59 USD.",
+      "doc_type": "freight_invoice"
+    },
+    {
+      "code": "CT10",
+      "stage": "GD2",
+      "title": "Arrival Notice (bản sửa ngày đến)",
+      "issuer": "Interasia Lines Vietnam",
+      "issued_date": "2025-11-12",
+      "file_name": "4.1 Arrival Notice.png",
+      "note": "ETA 14/11/2025, trễ do Cát Lái kẹt cầu bến.",
+      "doc_type": "arrival_notice"
+    },
+    {
+      "code": "CT11",
+      "stage": "GD2",
+      "title": "Arrival Notice: bảng local charges",
+      "issuer": "Interasia Lines Vietnam",
+      "issued_date": "2025-11-12",
+      "file_name": "4.2 Arrival Notice.png",
+      "note": "Tổng 49.150.263 VND.",
+      "doc_type": "arrival_notice"
+    },
+    {
+      "code": "CT12",
+      "stage": "GD2",
+      "title": "Arrival Notice: tài khoản thanh toán",
+      "issuer": "Interasia Lines Vietnam",
+      "issued_date": "2025-11-12",
+      "file_name": "4.3 Arrival Notice.png",
+      "note": "",
+      "doc_type": "arrival_notice"
+    },
+    {
+      "code": "CT13",
+      "stage": "GD3",
+      "title": "Tờ khai hải quan (trang 1/3)",
+      "issuer": "Người khai hải quan (VNACCS)",
+      "issued_date": "2025-11-14",
+      "file_name": "6.1 Tờ khai HQ.png",
+      "note": "Đăng ký 14/11/2025 14:59:25, luồng xanh.",
+      "doc_type": "customs_declaration"
+    },
+    {
+      "code": "CT14",
+      "stage": "GD3",
+      "title": "Tờ khai hải quan (trang 2/3)",
+      "issuer": "Người khai hải quan (VNACCS)",
+      "issued_date": "2025-11-14",
+      "file_name": "6.2 Tờ khai HQ.png",
+      "note": "Cấp phép 14/11/2025 14:59:25; vận chuyển bảo thuế về 45F2CF2.",
+      "doc_type": "customs_declaration"
+    },
+    {
+      "code": "CT15",
+      "stage": "GD3",
+      "title": "Tờ khai hải quan (trang 3/3)",
+      "issuer": "Người khai hải quan (VNACCS)",
+      "issued_date": "2025-11-14",
+      "file_name": "6.3 Tờ khai HQ.png",
+      "note": "HS 73089020; trị giá tính thuế 3.476.104.712,85 VND; không chịu thuế.",
+      "doc_type": "customs_declaration"
+    },
+    {
+      "code": "CT16",
+      "stage": "GD4",
+      "title": "Lệnh giao hàng (Delivery Order)",
+      "issuer": "Interasia Lines Vietnam",
+      "issued_date": "2025-11-14",
+      "file_name": "Lệnh Giao Hàng.png",
+      "note": "Mã nhận container AM36EARO, hạn lệnh 27/11/2025.",
+      "doc_type": "delivery_order"
+    }
+  ],
+  "fees": [
+    {
+      "code": "CP01",
+      "stage": "GD1",
+      "name": "Cước biển (485 USD x 5 cont 40HQ)",
+      "payee": "Realogistics (Qingdao)",
+      "amount": 2425,
+      "currency": "USD",
+      "source": "Invoice Realogistics 07/11/2025"
+    },
+    {
+      "code": "CP02",
+      "stage": "GD1",
+      "name": "Phí bảo hiểm hàng hoá",
+      "payee": "Realogistics (Qingdao)",
+      "amount": 143.59,
+      "currency": "USD",
+      "source": "Invoice Realogistics 07/11/2025"
+    },
+    {
+      "code": "CP03",
+      "stage": "GD2",
+      "name": "THC (5.538.500 x 5 cont)",
+      "payee": "Interasia Lines Vietnam",
+      "amount": 27692500,
+      "currency": "VND",
+      "source": "Arrival Notice, bảng đính kèm"
+    },
+    {
+      "code": "CP04",
+      "stage": "GD2",
+      "name": "DOC (phí chứng từ)",
+      "payee": "Interasia Lines Vietnam",
+      "amount": 1097250,
+      "currency": "VND",
+      "source": "Arrival Notice, bảng đính kèm"
+    },
+    {
+      "code": "CP05",
+      "stage": "GD2",
+      "name": "CEIW (266.000 x 5 cont)",
+      "payee": "Interasia Lines Vietnam",
+      "amount": 1330000,
+      "currency": "VND",
+      "source": "Arrival Notice, bảng đính kèm"
+    },
+    {
+      "code": "CP06",
+      "stage": "GD2",
+      "name": "CIC (2.914.600 x 5 cont)",
+      "payee": "Interasia Lines Vietnam",
+      "amount": 14573000,
+      "currency": "VND",
+      "source": "Arrival Notice, bảng đính kèm"
+    },
+    {
+      "code": "CP07",
+      "stage": "GD2",
+      "name": "MNR (400.000 x 5 cont)",
+      "payee": "Interasia Lines Vietnam",
+      "amount": 2000000,
+      "currency": "VND",
+      "source": "Arrival Notice, bảng đính kèm"
+    },
+    {
+      "code": "CP08",
+      "stage": "GD2",
+      "name": "VAT trên local charges",
+      "payee": "Interasia Lines Vietnam",
+      "amount": 2457513,
+      "currency": "VND",
+      "source": "Arrival Notice, bảng đính kèm"
+    },
+    {
+      "code": "CP09",
+      "stage": "GD3",
+      "name": "Phí dịch vụ khai hải quan",
+      "payee": "Công ty MTO",
+      "amount": null,
+      "currency": "VND",
+      "gia_dinh": true,
+      "source": "Nhóm tự điền"
+    },
+    {
+      "code": "CP10",
+      "stage": "GD5",
+      "name": "Phí vận chuyển nội địa Cát Lái - Tây Ninh (5 cont)",
+      "payee": "Công ty MTO",
+      "amount": null,
+      "currency": "VND",
+      "gia_dinh": true,
+      "source": "Nhóm tự điền"
+    }
+  ],
+  "demo_actuals": {
+    "_note": "Ngày thực tế nhập khi trình diễn, lấy từ chứng từ. GD5 chưa có chứng từ (biên bản giao nhận nhóm tự soạn).",
+    "GD0": {
+      "actual_date": "2025-11-07",
+      "note": "Hai bên chốt kế hoạch và biểu phí"
+    },
+    "GD1": {
+      "actual_date": "2025-11-08",
+      "note": "B/L A56FX30735, laden on board 08/11/2025"
+    },
+    "GD2": {
+      "actual_date": "2025-11-14",
+      "note": "A/N gửi 12/11 báo dời ngày đến do Cát Lái kẹt cầu bến"
+    },
+    "GD3": {
+      "actual_date": "2025-11-14",
+      "note": "Tờ khai 107707969130, luồng xanh, cấp phép 14/11/2025 14:59:25"
+    },
+    "GD4": {
+      "actual_date": "2025-11-14",
+      "note": "D/O mã nhận container AM36EARO, hạn lệnh 27/11/2025"
+    }
+  },
+  "open_questions": [
+    "B/L ghi FREIGHT COLLECT, trong khi Arrival Notice và D/O ghi FREIGHT PREPAID.",
+    "Trang 2 Arrival Notice ghi các phí đã gồm VAT, nhưng trang 1 có dòng VAT riêng 2.457.513 VND.",
+    "Số tiền CP09, CP10 và ngày kế hoạch GD3, GD4, GD5 là giả định của nhóm."
+  ]
+}
