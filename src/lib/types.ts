@@ -106,6 +106,52 @@ export interface LedgerBlockRow {
   hash: string
 }
 
+export interface DocumentFile {
+  id: string
+  document_id: string
+  page_no: number
+  storage_path: string
+  file_sha256: string
+  file_name: string
+  size_bytes: number
+}
+
+export interface PersonRef {
+  id: string
+  email: string
+  full_name: string | null
+  role: 'mto' | 'customer' | 'admin' | null
+}
+
+export interface DocumentRow {
+  id: string
+  shipment_id: string
+  stage_id: string
+  doc_type: string
+  title: string
+  issuer: string | null
+  issued_date: string | null
+  note: string | null
+  uploaded_by: string
+  uploaded_at: string
+  files: DocumentFile[]
+  /** Null when RLS hides the uploader's profile (a customer reading another customer). */
+  uploader: PersonRef | null
+}
+
+export interface Adjustment {
+  id: string
+  shipment_id: string
+  stage_id: string
+  old_content: string | null
+  new_content: string
+  reason: string
+  created_by: string
+  author_role: 'mto' | 'customer'
+  created_at: string
+  author: PersonRef | null
+}
+
 /** A list row: the shipment, its customer and the stage fields the list needs. */
 export interface ShipmentListItem extends Shipment {
   customer: CustomerRef | null

@@ -2,7 +2,7 @@
 // RPC errors are already Vietnamese sentences from Postgres, shown as-is.
 import type { Role } from './roles'
 import { requireSupabase } from './supabase'
-import type { LedgerBlockRow, ShipmentDetail, ShipmentListItem } from './types'
+import type { Adjustment, DocumentRow, LedgerBlockRow, ShipmentDetail, ShipmentListItem } from './types'
 
 export interface Profile {
   id: string
@@ -31,7 +31,7 @@ export async function fetchOwnProfile(userId: string): Promise<Profile | null> {
   return data as Profile | null
 }
 
-/** Every profile the caller may read (admin and MTO: everyone). */
+/** Every profile the caller may read (admin and MTO: everyone; others: themselves plus MTO and admin). */
 export async function fetchProfiles(): Promise<Profile[]> {
   const { data, error } = await requireSupabase()
     .from('profiles')
@@ -140,3 +140,120 @@ export const upsertFee = (shipmentId: string, fee: Record<string, unknown>) =>
   rpc<string>('upsert_fee', { p_shipment_id: shipmentId, p_fee: fee })
 
 export const removeFee = (feeId: string) => rpc<void>('remove_fee', { p_fee_id: feeId })
+
+// ---------------------------------------------------------------------------
+// Documents, progress and adjustments (M5)
+// ---------------------------------------------------------------------------
+
+const PERSON = 'id, email, full_name, role'
+
+export async function fetchDocuments(shipmentId: string): Promise<DocumentRow[]> {
+  const { data, error } = await requireSupabase()
+    .from('documents')
+    .select(`*, files:document_files!document_files_document_id_fkey(*), uploader:profiles!documents_uploaded_by_fkey(${PERSON})`)
+    .eq('shipment_id', shipmentId)
+    .order('uploaded_at', { ascending: true })
+  if (error) fail(error)
+  return ((data ?? []) as DocumentRow[]).map((doc) => ({
+    ...doc,
+    files: [...(doc.files ?? [])].sort((a, b) => a.page_no - b.page_no),
+  }))
+}
+
+export async function fetchAdjustments(shipmentId: string): Promise<Adjustment[]> {
+  const { data, error } = await requireSupabase()
+    .from('adjustments')
+    .select(`*, author:profiles!adjustments_created_by_fkey(${PERSON})`)
+    .eq('shipment_id', shipmentId)
+    .order('created_at', { ascending: true })
+  if (error) fail(error)
+  return (data ?? []) as Adjustment[]
+}
+
+/** document_added blocks of a shipment, to check file hashes against the ledger. */
+export async function fetchDocumentBlocks(shipmentId: string): Promise<LedgerBlockRow[]> {
+  const { data, error } = await requireSupabase()
+    .from('ledger_blocks')
+    .select('*')
+    .eq('shipment_id', shipmentId)
+    .eq('event_type', 'document_added')
+    .order('seq', { ascending: true })
+  if (error) fail(error)
+  return (data ?? []) as LedgerBlockRow[]
+}
+
+export const checkCanAddDocument = (stageId: string, docType: string) =>
+  rpc<boolean>('check_can_add_document', { p_stage_id: stageId, p_doc_type: docType })
+
+export interface NewDocumentFile {
+  page_no: number
+  storage_path: string
+  file_sha256: string
+  file_name: string
+  size_bytes: number
+}
+
+export interface NewDocument {
+  stageId: string
+  docType: string
+  title: string
+  issuer: string | null
+  issuedDate: string | null
+  note: string | null
+  files: NewDocumentFile[]
+  shipmentPatch: Record<string, unknown> | null
+}
+
+export const addDocument = (doc: NewDocument) =>
+  rpc<string>('add_document', {
+    p_stage_id: doc.stageId,
+    p_doc_type: doc.docType,
+    p_title: doc.title,
+    p_issuer: doc.issuer,
+    p_issued_date: doc.issuedDate,
+    p_note: doc.note,
+    p_files: doc.files,
+    p_shipment_patch: doc.shipmentPatch,
+  })
+
+export const updateStageNote = (stageId: string, note: string | null) =>
+  rpc<void>('update_stage_note', { p_stage_id: stageId, p_note: note })
+
+export const completeStage = (stageId: string, actualDate: string, note: string | null) =>
+  rpc<void>('complete_stage', { p_stage_id: stageId, p_actual_date: actualDate, p_note: note })
+
+export const confirmStage = (stageId: string) => rpc<void>('confirm_stage', { p_stage_id: stageId })
+
+export const rejectStage = (stageId: string, reason: string) =>
+  rpc<void>('reject_stage', { p_stage_id: stageId, p_reason: reason })
+
+export const addAdjustment = (stageId: string, oldContent: string | null, newContent: string, reason: string) =>
+  rpc<string>('add_adjustment', {
+    p_stage_id: stageId,
+    p_old_content: oldContent,
+    p_new_content: newContent,
+    p_reason: reason,
+  })
+
+// ---------------------------------------------------------------------------
+// Storage: private bucket "documents", read through signed URLs (SPEC section 7)
+// ---------------------------------------------------------------------------
+
+const BUCKET = 'documents'
+
+export async function uploadDocumentFile(path: string, file: Blob, contentType: string): Promise<void> {
+  const { error } = await requireSupabase().storage.from(BUCKET).upload(path, file, { contentType, upsert: false })
+  if (error) throw new ApiError(`Không tải được file lên: ${error.message}`)
+}
+
+export async function signedFileUrl(path: string, seconds = 300): Promise<string> {
+  const { data, error } = await requireSupabase().storage.from(BUCKET).createSignedUrl(path, seconds)
+  if (error || !data) throw new ApiError(`Không mở được file: ${error?.message ?? 'không rõ lỗi'}`)
+  return data.signedUrl
+}
+
+export async function downloadDocumentFile(path: string): Promise<Blob> {
+  const { data, error } = await requireSupabase().storage.from(BUCKET).download(path)
+  if (error || !data) throw new ApiError(`Không tải được file về: ${error?.message ?? 'không rõ lỗi'}`)
+  return data
+}
