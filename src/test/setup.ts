@@ -4,5 +4,8 @@ import { afterEach } from 'vitest'
 
 afterEach(() => {
   cleanup()
-  window.localStorage.clear()
+  // Pure logic tests run with `@vitest-environment node`, where there is no window.
+  if (typeof window !== 'undefined') {
+    window.localStorage.clear()
+  }
 })
