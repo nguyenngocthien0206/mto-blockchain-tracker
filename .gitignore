@@ -226,3 +226,5 @@ node_modules/
 .env.*.local
 *.tsbuildinfo
 .vercel
+# The Python template above ignores every lib/ folder; app code lives in src/lib.
+!src/lib/
