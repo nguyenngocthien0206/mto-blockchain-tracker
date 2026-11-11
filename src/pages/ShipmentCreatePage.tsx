@@ -140,7 +140,7 @@ export function ShipmentCreatePage() {
     setErrors({})
     setListError(null)
     setStep(next)
-    window.scrollTo?.({ top: 0 })
+    document.getElementById('root')?.scrollIntoView?.({ block: 'start' })
   }
 
   const next = () => {
