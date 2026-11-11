@@ -1,16 +1,21 @@
-import { Menu, Truck, X } from 'lucide-react'
+import { LogOut, Menu, Truck, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { useAuth } from '../auth/AuthContext'
+import { RoleBadge } from '../components/RoleBadge'
 import { ShipmentPicker } from '../components/ShipmentPicker'
-import { NAV_GROUP_LABELS, NAV_ITEMS, type NavGroup } from '../nav'
+import type { Role } from '../lib/roles'
+import { NAV_GROUP_LABELS, visibleNavItems, type NavGroup } from '../nav'
 
 const GROUP_ORDER: readonly NavGroup[] = ['main', 'ledger', 'admin']
 
-function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
+function SidebarNav({ role, onNavigate }: { role: Role | null; onNavigate?: () => void }) {
+  const visible = visibleNavItems(role)
   return (
     <nav aria-label="Menu chính" className="flex flex-col gap-5 px-3 py-4">
       {GROUP_ORDER.map((group) => {
-        const items = NAV_ITEMS.filter((item) => item.group === group)
+        const items = visible.filter((item) => item.group === group)
+        if (items.length === 0) return null
         const label = NAV_GROUP_LABELS[group]
         return (
           <div key={group}>
@@ -55,7 +60,29 @@ function Brand() {
   )
 }
 
+function UserMenu() {
+  const { profile, role, signOut } = useAuth()
+  return (
+    <div className="ml-auto flex min-w-0 items-center gap-3">
+      <div className="hidden min-w-0 text-right sm:block">
+        <p className="truncate text-sm font-medium text-slate-800">{profile?.full_name || profile?.email}</p>
+      </div>
+      <RoleBadge role={role} />
+      <button
+        type="button"
+        onClick={() => void signOut()}
+        aria-label="Đăng xuất"
+        className="flex items-center gap-1 rounded-md px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
+      >
+        <LogOut className="size-4" aria-hidden />
+        <span className="hidden sm:inline">Đăng xuất</span>
+      </button>
+    </div>
+  )
+}
+
 export function AppLayout() {
+  const { role } = useAuth()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const location = useLocation()
 
@@ -68,7 +95,7 @@ export function AppLayout() {
     <div className="flex min-h-screen bg-slate-50 text-slate-900">
       <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-white lg:block">
         <Brand />
-        <SidebarNav />
+        <SidebarNav role={role} />
       </aside>
 
       {drawerOpen && (
@@ -91,7 +118,7 @@ export function AppLayout() {
                 <X className="size-5" aria-hidden />
               </button>
             </div>
-            <SidebarNav onNavigate={() => setDrawerOpen(false)} />
+            <SidebarNav role={role} onNavigate={() => setDrawerOpen(false)} />
           </aside>
         </div>
       )}
@@ -107,7 +134,7 @@ export function AppLayout() {
             <Menu className="size-5" aria-hidden />
           </button>
           <ShipmentPicker shipments={[]} />
-          <div className="ml-auto text-sm text-slate-400">Chưa đăng nhập</div>
+          <UserMenu />
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-6">

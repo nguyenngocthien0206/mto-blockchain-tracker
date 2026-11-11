@@ -10,8 +10,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react'
-
-export type Role = 'mto' | 'customer' | 'admin'
+import type { Role } from './lib/roles'
 
 export type NavGroup = 'main' | 'ledger' | 'admin'
 
@@ -20,7 +19,7 @@ export interface NavItem {
   label: string
   icon: LucideIcon
   group: NavGroup
-  /** Roles that see this item. Filtering by role starts in M3, when sign-in exists. */
+  /** Roles that see this item in the menu and may open its page. */
   roles: readonly Role[]
 }
 
@@ -37,6 +36,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/accounts', label: 'Quản lý tài khoản', icon: Users, group: 'admin', roles: ['admin'] },
   { path: '/demo-tools', label: 'Công cụ trình diễn', icon: FlaskConical, group: 'admin', roles: ['admin', 'mto'] },
 ]
+
+export function visibleNavItems(role: Role | null): NavItem[] {
+  return role ? NAV_ITEMS.filter((item) => item.roles.includes(role)) : []
+}
+
+export function navItemFor(path: string): NavItem | undefined {
+  return NAV_ITEMS.find((item) => item.path === path)
+}
 
 export const NAV_GROUP_LABELS: Record<NavGroup, string | null> = {
   main: null,
