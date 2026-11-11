@@ -5,10 +5,15 @@ import { AppRoutes } from './App'
 import { NAV_ITEMS } from './nav'
 import { fakeAuth, makeProfile, renderWithAuth } from './test/auth'
 
-// The accounts page loads profiles; keep it empty here (it has its own tests).
-vi.mock('./lib/api', () => ({
+// Pages load data; keep everything empty here (each page has its own tests).
+vi.mock('./lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./lib/api')>()),
   fetchProfiles: vi.fn(async () => []),
   setUserRole: vi.fn(),
+  fetchShipments: vi.fn(async () => []),
+  fetchShipment: vi.fn(async () => null),
+  fetchCustomers: vi.fn(async () => []),
+  fetchRecentLedger: vi.fn(async () => []),
 }))
 
 const menuLabels = () =>

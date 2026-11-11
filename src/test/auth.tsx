@@ -1,10 +1,12 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, Route, Routes } from 'react-router'
 import { vi } from 'vitest'
 import { AuthContext, type AuthContextValue } from '../auth/AuthContext'
 import type { Profile } from '../lib/api'
 import type { Role } from '../lib/roles'
+import { SelectedShipmentProvider } from '../shipments/SelectedShipment'
 
 export function makeProfile(overrides: Partial<Profile> = {}): Profile {
   return {
@@ -35,10 +37,31 @@ export function fakeAuth(overrides: Partial<AuthContextValue> & { role?: Role | 
   }
 }
 
-export function renderWithAuth(ui: ReactElement, auth: AuthContextValue, path = '/') {
-  return render(
-    <AuthContext.Provider value={auth}>
-      <MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>
-    </AuthContext.Provider>,
+interface RenderOptions {
+  /** Route pattern the element is mounted at, for pages that read URL params. */
+  routePath?: string
+}
+
+export function renderWithAuth(ui: ReactElement, auth: AuthContextValue, path = '/', options: RenderOptions = {}) {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
+  const content = options.routePath ? (
+    <Routes>
+      <Route path={options.routePath} element={ui} />
+      <Route path="*" element={<p>Trang khác</p>} />
+    </Routes>
+  ) : (
+    ui
   )
+  return {
+    queryClient,
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        <AuthContext.Provider value={auth}>
+          <SelectedShipmentProvider>
+            <MemoryRouter initialEntries={[path]}>{content}</MemoryRouter>
+          </SelectedShipmentProvider>
+        </AuthContext.Provider>
+      </QueryClientProvider>,
+    ),
+  }
 }
