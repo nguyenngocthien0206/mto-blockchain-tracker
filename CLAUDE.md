@@ -20,6 +20,7 @@ Vite + React + TypeScript + Tailwind, Supabase (Postgres, Auth, Storage, Realtim
 - Định dạng chuỗi băm của khối (mục 9 SPEC) phải giống hệt nhau ở SQL và ở `src/lib/ledger.ts`. Sửa một bên thì sửa cả bên kia và chạy lại test. `seq` bắt đầu từ 1, liên tục; `content` là chuỗi JSON tạo bằng `jsonb::text`; bên kiểm tra băm lại đúng chuỗi đã lưu, không parse rồi serialize lại.
 - `supabase/tests.sql` chạy toàn bộ test trong một subtransaction tự huỷ ở cuối (SPEC mục 17 điểm 35) và in bảng pass/fail. Sửa SQL thì chạy `npm run test:sql` (PGlite trên máy) trước, rồi mới đưa người dùng chạy trên dự án `dev`. Không có quyền vào Supabase: người dùng tự chạy migration và test trên `dev` rồi dán kết quả lại.
 - Thêm hay sửa quy tắc trong SQL thì thêm test vào `tests.sql` cho cả trường hợp được phép và bị chặn, kiểm tra thông báo lỗi tiếng Việt.
+- Vitest không bao giờ kết nối Supabase thật: `vite.config.ts` ép biến môi trường Supabase thành rỗng khi test, mọi lời gọi dữ liệu trong test đều giả lập qua `vi.mock('../lib/api')`. Không bỏ cơ chế này.
 - Code, tên bảng, tên cột, tên biến bằng tiếng Anh. Chữ hiển thị trên giao diện và thông báo lỗi bằng tiếng Việt có dấu.
 - Ngày hiển thị `dd/mm/yyyy`; VND có dấu chấm ngăn hàng nghìn; USD 2 chữ số thập phân; giờ hiển thị theo Asia/Ho_Chi_Minh.
 - Không dùng `alert`, `confirm`, `prompt` của trình duyệt; dùng hộp thoại trong trang.

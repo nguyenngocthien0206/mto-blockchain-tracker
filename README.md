@@ -117,7 +117,9 @@ src/
   layout/          khung trang: menu trái, ngăn kéo trên điện thoại, thanh trên cùng
   components/      thành phần dùng chung (trạng thái trống, tiêu đề trang, ô chọn lô hàng)
   pages/           mỗi trang một file
-  shipments/       lấy dữ liệu (TanStack Query), lô đang chọn, form và các mục của trang lô hàng
+  shipments/       lấy dữ liệu (TanStack Query), lô đang chọn, Realtime, form và các mục của trang lô hàng
+  documents/       tải chứng từ nhiều trang, khung xem, kiểm tra hash file
+  progress/        thẻ giai đoạn: báo hoàn thành, xác nhận, từ chối, điều chỉnh
   lib/             hàm tiện ích không phụ thuộc giao diện
 supabase/
   migrations/      bảng, RLS, sổ cái, RPC, Storage, Realtime, quyền gọi hàm
@@ -128,4 +130,6 @@ docs/              đặc tả và dữ liệu lô hàng mẫu
 
 ## Tiến độ
 
-Đã xong M0 (khung app), M1 (sổ cái phía trình duyệt), M2 (cơ sở dữ liệu), M3 (đăng ký, đăng nhập, cấp vai trò) và M4 (lô hàng, form tạo lô, nhân bản, Tổng quan). Chứng từ, tiến độ, chi phí và sổ cái làm ở các mốc sau (SPEC mục 12). Hướng dẫn triển khai lên Vercel và mục "Nhập lô hàng mẫu" sẽ được thêm vào README ở các mốc tương ứng.
+Đã xong M0 (khung app), M1 (sổ cái phía trình duyệt), M2 (cơ sở dữ liệu), M3 (đăng ký, đăng nhập, cấp vai trò), M4 (lô hàng, form tạo lô, nhân bản, Tổng quan) và M5 (chứng từ nhiều trang, tiến độ, cập nhật thời gian thực). Trang Chi phí, Sổ cái, Kiểm tra toàn vẹn và Công cụ trình diễn làm ở các mốc sau (SPEC mục 12).
+
+Test (`npm test`) không bao giờ kết nối Supabase, kể cả khi có `.env.local`: `vite.config.ts` để trống biến môi trường Supabase lúc chạy test. Hướng dẫn triển khai lên Vercel và mục "Nhập lô hàng mẫu" sẽ được thêm vào README ở các mốc tương ứng.
