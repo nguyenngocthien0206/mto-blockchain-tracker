@@ -20,7 +20,7 @@ export interface LedgerBlock {
 /** The fields that go into the hash, in this exact order. */
 export type HashedFields = Omit<LedgerBlock, 'hash' | 'shipment_id'>
 
-/** Head of the chain saved by the latest integrity check (integrity_checks.head_seq / head_hash). */
+/** Highest chain head ever saved by an integrity check, from the saved_ledger_head() RPC. */
 export interface SavedHead {
   seq: number
   hash: string
@@ -101,8 +101,8 @@ const messages = {
 
 /**
  * Check a chain of blocks. Input order does not matter; blocks are checked in
- * seq order. Pass savedHead from the latest integrity check to detect a
- * deleted last block, which the chain alone cannot reveal.
+ * seq order. Pass savedHead (saved_ledger_head()) to detect a deleted last
+ * block, which the chain alone cannot reveal.
  */
 export async function verifyChain(
   blocks: readonly LedgerBlock[],

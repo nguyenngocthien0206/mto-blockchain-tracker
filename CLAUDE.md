@@ -18,7 +18,8 @@ Vite + React + TypeScript + Tailwind, Supabase (Postgres, Auth, Storage, Realtim
 - Quy tắc nghiệp vụ đặt trong Postgres (RLS và hàm RPC `security definer`). Giao diện chỉ phản ánh quy tắc: thao tác của vai trò hiện tại mà quy tắc chưa cho làm thì hiện control bị khoá kèm biểu tượng ổ khoá và lý do, không ẩn hẳn. Không bao giờ đổi trạng thái giai đoạn, phí hay chứng từ bằng `update` trực tiếp từ client.
 - Mọi thay đổi trạng thái phải ghi một khối vào `ledger_blocks` trong cùng transaction, qua `append_ledger`. Không viết đường nào sửa hay xoá khối sổ cái, trừ `demo_tamper` và `demo_restore` chỉ dành cho admin đã mô tả trong SPEC. Mục "Thử thao tác trái quy tắc" chỉ gọi RPC thật, không có RPC riêng.
 - Định dạng chuỗi băm của khối (mục 9 SPEC) phải giống hệt nhau ở SQL và ở `src/lib/ledger.ts`. Sửa một bên thì sửa cả bên kia và chạy lại test. `seq` bắt đầu từ 1, liên tục; `content` là chuỗi JSON tạo bằng `jsonb::text`; bên kiểm tra băm lại đúng chuỗi đã lưu, không parse rồi serialize lại.
-- `supabase/tests.sql` chạy trong một transaction và kết thúc bằng `ROLLBACK`, in bảng pass/fail. Không có quyền vào Supabase: người dùng tự chạy migration và test trên dự án `dev` rồi dán kết quả lại.
+- `supabase/tests.sql` chạy toàn bộ test trong một subtransaction tự huỷ ở cuối (SPEC mục 17 điểm 35) và in bảng pass/fail. Sửa SQL thì chạy `npm run test:sql` (PGlite trên máy) trước, rồi mới đưa người dùng chạy trên dự án `dev`. Không có quyền vào Supabase: người dùng tự chạy migration và test trên `dev` rồi dán kết quả lại.
+- Thêm hay sửa quy tắc trong SQL thì thêm test vào `tests.sql` cho cả trường hợp được phép và bị chặn, kiểm tra thông báo lỗi tiếng Việt.
 - Code, tên bảng, tên cột, tên biến bằng tiếng Anh. Chữ hiển thị trên giao diện và thông báo lỗi bằng tiếng Việt có dấu.
 - Ngày hiển thị `dd/mm/yyyy`; VND có dấu chấm ngăn hàng nghìn; USD 2 chữ số thập phân; giờ hiển thị theo Asia/Ho_Chi_Minh.
 - Không dùng `alert`, `confirm`, `prompt` của trình duyệt; dùng hộp thoại trong trang.
@@ -29,4 +30,5 @@ Vite + React + TypeScript + Tailwind, Supabase (Postgres, Auth, Storage, Realtim
 
 - `npm run dev`: chạy thử trên máy
 - `npm test`: chạy Vitest
+- `npm run test:sql`: chạy migration và `supabase/tests.sql` trong PGlite
 - `npm run build`: build bản production

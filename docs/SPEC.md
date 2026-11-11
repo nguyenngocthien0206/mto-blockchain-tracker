@@ -190,8 +190,8 @@ seq | recorded_at | event_type | entity | content | actor_email | prev_hash
 
 **Kiểm tra toàn vẹn.** Làm ở cả hai phía để chứng minh "ai cũng kiểm chứng được":
 
-- Hàm SQL `verify_ledger()` (security definer, duyệt toàn bộ chuỗi) trả về số khối và danh sách lỗi; RPC `run_integrity_check()` gọi nó, so với đầu chuỗi đã lưu ở lần kiểm tra gần nhất, rồi lưu kết quả cùng đầu chuỗi hiện tại (`head_seq`, `head_hash`) vào `integrity_checks`.
-- Ở client, `src/lib/ledger.ts` có `canonicalString(block)`, `sha256Hex(text)` (Web Crypto), `verifyChain(blocks, savedHead?)`. `savedHead` là đầu chuỗi của lần kiểm tra gần nhất (đọc từ `integrity_checks`), dùng để kiểm tra khối cuối giống phía máy chủ. MTO và admin kiểm tra phía trình duyệt trên toàn chuỗi. Khách hàng chỉ đọc được khối của mình nên phía trình duyệt chỉ kiểm tra được hash từng khối và liên kết giữa các khối liền nhau mà họ thấy; phía máy chủ vẫn kiểm tra toàn chuỗi. Giao diện ghi rõ điều này.
+- Hàm SQL `verify_ledger()` (security definer, duyệt toàn bộ chuỗi) trả về số khối và danh sách lỗi; RPC `run_integrity_check()` gọi nó, so với đầu chuỗi có `head_seq` lớn nhất từng lưu (mục 17, điểm 36), rồi lưu kết quả cùng đầu chuỗi hiện tại (`head_seq`, `head_hash`) vào `integrity_checks`.
+- Ở client, `src/lib/ledger.ts` có `canonicalString(block)`, `sha256Hex(text)` (Web Crypto), `verifyChain(blocks, savedHead?)`. `savedHead` là đầu chuỗi có `head_seq` lớn nhất từng lưu (đọc qua RPC `saved_ledger_head()`), dùng để kiểm tra khối cuối giống phía máy chủ. MTO và admin kiểm tra phía trình duyệt trên toàn chuỗi. Khách hàng chỉ đọc được khối của mình nên phía trình duyệt chỉ kiểm tra được hash từng khối và liên kết giữa các khối liền nhau mà họ thấy; phía máy chủ vẫn kiểm tra toàn chuỗi. Giao diện ghi rõ điều này.
 - Một khối có nhiều lỗi thì báo hết, không dừng ở lỗi đầu tiên.
 
 Bốn trường hợp phải phát hiện được, có test cho từng trường hợp (cả ở `ledger.ts` lẫn `supabase/tests.sql`):
@@ -236,6 +236,7 @@ Tất cả là `security definer`, tự kiểm tra vai trò, kiểm tra quy tắ
 | `confirm_payment(fee_id)` | mto | Theo R10 |
 | `add_adjustment(stage_id, old_content, new_content, reason)` | mto, customer | Chỉ cho giai đoạn đã khoá; lưu `author_role` |
 | `run_integrity_check()` | mọi vai đã được cấp quyền | Kiểm tra đầu chuỗi (mục 9), lưu kết quả và đầu chuỗi mới. Không ghi sổ cái |
+| `saved_ledger_head()` | mọi vai đã được cấp quyền | Trả về đầu chuỗi có `head_seq` lớn nhất từng lưu, để trình duyệt kiểm tra khối cuối. Không ghi sổ cái |
 | `demo_tamper`, `demo_restore` | admin | Không ghi sổ cái |
 
 ## 11. Giao diện
@@ -359,7 +360,7 @@ Các quyết định chốt với nhóm sau lần đọc SPEC đầu tiên (11/2
    - Không thoát ký tự `|`.
    - Thay mọi chuỗi liên tiếp gồm `\r` và `\n` bằng một dấu cách, ở cả SQL và TS.
    - Một khối có nhiều lỗi thì báo hết.
-9. **Xoá khối cuối.** Giảm thiểu bằng cách mỗi lần `run_integrity_check` lưu "đầu chuỗi" (seq và hash của khối cuối) vào `integrity_checks`. Lần kiểm tra sau báo lỗi nếu chuỗi ngắn hơn đầu chuỗi đã lưu, hoặc hash ở seq đó đã khác. Thông báo: "Khối cuối có thể đã bị xoá". Có test cho trường hợp này.
+9. **Xoá khối cuối.** Giảm thiểu bằng cách mỗi lần `run_integrity_check` lưu "đầu chuỗi" (seq và hash của khối cuối) vào `integrity_checks`. Lần kiểm tra sau báo lỗi nếu chuỗi ngắn hơn đầu chuỗi đã lưu, hoặc hash ở seq đó đã khác. Thông báo: "Khối cuối có thể đã bị xoá". Có test cho trường hợp này. (Đầu chuỗi dùng để so sánh: điểm 36.)
 
 ### Quy tắc nghiệp vụ
 
@@ -377,7 +378,7 @@ Các quyết định chốt với nhóm sau lần đọc SPEC đầu tiên (11/2
 18. **RLS `profiles` và `integrity_checks`.**
     - `profiles`: người đã được cấp quyền đọc được profile của mình và mọi profile có role `mto` hoặc `admin`. MTO và admin đọc tất cả. Khách hàng không thấy khách hàng khác. Người chưa được cấp quyền chỉ đọc profile của mình. Mỗi người chỉ tự sửa được `full_name` và `organization` của mình; `role` chỉ đổi qua `set_user_role`.
     - `integrity_checks`: mọi người đã được cấp quyền đều đọc được. `details` chỉ chứa số khối và loại lỗi, không chứa nội dung khối.
-19. **`supabase/tests.sql`.** Chạy trong một transaction, kết thúc bằng `ROLLBACK`. Tạo user giả bằng cách insert thẳng vào `auth.users` với UUID cố định, gán role trực tiếp, rồi giả lập từng người bằng `set local role authenticated` và `set local request.jwt.claims`. Test không phụ thuộc trigger "người đầu tiên thành admin" (trigger đó có test riêng, cũng trong transaction). Thiết kế sao cho bảng kết quả pass/fail hiện ra trong SQL Editor; nếu cần thì tách thành 2 lần chạy. Người dùng tự chạy migration và test trên dự án `dev` rồi dán kết quả lại.
+19. **`supabase/tests.sql`.** Chạy trong một transaction, kết thúc bằng `ROLLBACK`. Tạo user giả bằng cách insert thẳng vào `auth.users` với UUID cố định, gán role trực tiếp, rồi giả lập từng người bằng `set local role authenticated` và `set local request.jwt.claims`. Test không phụ thuộc trigger "người đầu tiên thành admin" (trigger đó có test riêng, cũng trong transaction). Thiết kế sao cho bảng kết quả pass/fail hiện ra trong SQL Editor; nếu cần thì tách thành 2 lần chạy. Người dùng tự chạy migration và test trên dự án `dev` rồi dán kết quả lại. (Cách làm cụ thể thay cho `ROLLBACK`: điểm 35.)
 
 ### Chứng từ
 
@@ -409,3 +410,14 @@ Các quyết định chốt với nhóm sau lần đọc SPEC đầu tiên (11/2
 32. **Điều chỉnh cho trường bị đóng băng.** Bảng `adjustments` cần `stage_id` và chỉ nhận giai đoạn đã khoá, nên điều chỉnh các trường đóng băng vĩnh viễn (ví dụ đổi consignee) gắn vào một giai đoạn đã khoá, thường là GD0. (R3)
 33. **Ghi chú giai đoạn khi có giai đoạn đang chờ.** Ghi chú giai đoạn là một phần của "giai đoạn", nên bị đóng băng khi GD0 đang `awaiting_customer`. Khi một giai đoạn khác (ví dụ GD2) đang chờ, ghi chú của các giai đoạn `not_started` sau nó vẫn sửa được, vì ghi chú giai đoạn không thuộc nhóm thông tin vận hành. (R14)
 34. **Tải chứng từ khi GD0 đang chờ.** Điểm 30 không đóng băng chứng từ: khi GD0 đang `awaiting_customer`, MTO và khách hàng vẫn tải được chứng từ cho các giai đoạn `not_started` (GD1 trở đi); chỉ GD0 bị chặn theo R14. Mục "Cập nhật thông tin lô hàng từ chứng từ này" thì bị khoá, vì thông tin vận hành đang đóng băng. (R11, R3)
+
+### Bổ sung khi làm M2
+
+35. **Cách chạy `tests.sql`.** SQL Editor chỉ hiện kết quả của câu lệnh cuối, nên file không kết thúc bằng `ROLLBACK`. Toàn bộ test nằm trong hàm tạm `pg_temp.mto_tests()`, chạy trong một subtransaction và tự ném lỗi ở cuối để huỷ mọi thay đổi (user giả, lô hàng, khối sổ cái, file Storage). Kết quả được giữ trong biến của hàm, và câu lệnh cuối `SELECT` bảng kết quả: dòng TỔNG trước, rồi các dòng FAIL, rồi PASS. Một lần chạy, không lưu lại gì.
+36. **Đầu chuỗi để so sánh.** Lấy đầu chuỗi có `head_seq` lớn nhất từng lưu (`saved_ledger_head()`), không lấy lần kiểm tra gần nhất. Nếu lấy lần gần nhất thì sau khi khối cuối bị xoá, lần kiểm tra thứ hai đã lưu chuỗi ngắn hơn làm đầu chuỗi mới và sẽ báo hợp lệ trở lại.
+37. **Kiểm tra SQL trên máy.** `npm run test:sql` chạy mọi migration (và chạy lại các file không tạo bảng để chắc chạy lại được), rồi chạy `tests.sql` trong PGlite (Postgres chạy trong Node) trên một bản giả lập phần auth, storage, role và quyền mặc định của Supabase (`scripts/pglite-supabase-stub.sql`). Lệnh cũng kiểm tra không còn dòng dữ liệu nào sau khi chạy test. Đây là bước kiểm tra nhanh; nghiệm thu vẫn là chạy trên dự án `dev`.
+38. **Mã phương thức vận tải.** `sea` (biển), `road` (bộ), `rail` (sắt), `air` (hàng không), `inland_waterway` (thuỷ nội địa).
+39. **Khối cấp admin cho người đăng ký đầu tiên.** Trigger ghi khối `user_role_set` với `actor_email = 'system'` (lúc đăng ký chưa ai đăng nhập) và `reason: first_user` trong nội dung.
+40. **Dữ liệu đầu vào của RPC.** `create_shipment` nhận các trường của lô cùng `containers`, `stages` (phần tử đầu là GD0) và `fees`; phí chỉ tới giai đoạn bằng `stage_index` (từ 1 trở lên) vì lúc tạo giai đoạn chưa có id. Các hàm `upsert_*` nhận một object, có `id` thì sửa, không có thì thêm. Trường không được phép sửa thì báo lỗi rõ tên trường. `storage_path` của file chứng từ phải bắt đầu bằng `{shipment_id}/{stage_id}/`, và policy Storage chỉ cho upload vào giai đoạn `not_started`.
+41. **Thời điểm ghi khối.** `recorded_at` lấy `now()` như mục 9, tức giờ bắt đầu transaction. Các khối ghi trong cùng một thao tác (ví dụ khoá giai đoạn cuối ghi cả `stage_confirmed` lẫn `shipment_delivered`) có cùng `recorded_at`; thứ tự vẫn theo `seq`.
+42. **Giá trị hiển thị.** Trạng thái phí theo R9, số ngày lệch, tổng đã trả, chứng từ còn thiếu tính ở client (trong `src/lib`, có test Vitest), chưa dùng view SQL. Khối `stage_confirmed` có thêm `fees_due` liệt kê các phí vừa đến hạn.
