@@ -18,7 +18,9 @@ npm run dev
 
 Mở địa chỉ mà Vite in ra (thường là `http://localhost:5173`). Menu bên trái chuyển được giữa các trang; trên điện thoại, bấm nút menu ở góc trên để mở ngăn kéo.
 
-Từ mốc M3 app cần kết nối Supabase. Lúc đó tạo file `.env.local` từ `.env.example` và điền URL cùng anon key của dự án `mto-dev`. Chỉ dùng anon key, không bao giờ đưa service role key vào repo.
+App cần kết nối Supabase. Tạo file `.env.local` từ `.env.example` và điền URL cùng anon key của dự án `mto-dev` (Supabase dashboard > Project Settings > API). Chỉ dùng anon key, không bao giờ đưa service role key vào repo. Thiếu file này thì app hiện màn hình hướng dẫn cấu hình thay vì báo lỗi.
+
+Lần đầu chạy trên một dự án trống: người đăng ký đầu tiên tự thành quản trị viên. Những người đăng ký sau thấy màn hình "đang chờ cấp quyền" cho tới khi quản trị viên chọn vai trò ở trang Quản lý tài khoản.
 
 ## Các lệnh
 
@@ -48,7 +50,8 @@ Trên máy, `npm run test:sql` chạy cùng các file đó trong PGlite với m�
 
 ```text
 src/
-  App.tsx          định nghĩa các route
+  App.tsx          route và các màn hình theo trạng thái đăng nhập
+  auth/            đăng nhập, đăng ký, chặn trang theo vai trò
   nav.ts           danh sách mục menu, nhóm và vai trò được thấy
   layout/          khung trang: menu trái, ngăn kéo trên điện thoại, thanh trên cùng
   components/      thành phần dùng chung (trạng thái trống, tiêu đề trang, ô chọn lô hàng)
@@ -63,4 +66,4 @@ docs/              đặc tả và dữ liệu lô hàng mẫu
 
 ## Tiến độ
 
-Đã xong M0 (khung app), M1 (sổ cái phía trình duyệt) và M2 (cơ sở dữ liệu, chờ nghiệm thu trên dự án `dev`). Đăng nhập và các trang có dữ liệu làm ở các mốc sau (SPEC mục 12). Hướng dẫn triển khai lên Vercel và mục "Nhập lô hàng mẫu" sẽ được thêm vào README ở các mốc tương ứng.
+Đã xong M0 (khung app), M1 (sổ cái phía trình duyệt), M2 (cơ sở dữ liệu) và M3 (đăng ký, đăng nhập, cấp vai trò). Các trang có dữ liệu lô hàng làm ở các mốc sau (SPEC mục 12). Hướng dẫn triển khai lên Vercel và mục "Nhập lô hàng mẫu" sẽ được thêm vào README ở các mốc tương ứng.
