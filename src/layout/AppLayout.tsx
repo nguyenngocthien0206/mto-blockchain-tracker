@@ -4,6 +4,7 @@ import { NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { RoleBadge } from '../components/RoleBadge'
 import { ShipmentPicker } from '../components/ShipmentPicker'
+import { RealtimeSync } from '../shipments/RealtimeSync'
 import type { Role } from '../lib/roles'
 import { NAV_GROUP_LABELS, visibleNavItems, type NavGroup } from '../nav'
 
@@ -139,6 +140,7 @@ export function AppLayout() {
 
         <main className="flex-1 px-4 py-6 sm:px-6">
           <div className="mx-auto max-w-6xl">
+            <RealtimeSync />
             <Outlet />
           </div>
         </main>
