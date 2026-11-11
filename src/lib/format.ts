@@ -43,6 +43,12 @@ export function formatMoney(amount: number | null | undefined, currency: 'VND' |
   return currency === 'VND' ? `${vndFormatter.format(amount)} VND` : `${usdFormatter.format(amount)} USD`
 }
 
+/** Amount without the currency code, for tables that show the currency in its own column. */
+export function formatAmount(amount: number | null | undefined, currency: 'VND' | 'USD'): string {
+  if (amount === null || amount === undefined) return ''
+  return currency === 'VND' ? vndFormatter.format(amount) : usdFormatter.format(amount)
+}
+
 /** Plain number for weights and volumes: Vietnamese style, dot thousands, comma decimals. */
 export function formatNumber(value: number | null | undefined): string {
   if (value === null || value === undefined) return ''
