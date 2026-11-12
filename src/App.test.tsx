@@ -34,9 +34,10 @@ describe('app shell for a signed-in admin', () => {
     expect(menuLabels().slice(0, 5)).toEqual(['Tổng quan', 'Lô hàng', 'Chứng từ', 'Tiến độ', 'Chi phí'])
   })
 
-  it.each(NAV_ITEMS.map((item) => [item.path, item.label]))('route %s shows the page "%s"', (path, label) => {
+  it.each(NAV_ITEMS.map((item) => [item.path, item.label]))('route %s shows the page "%s"', async (path, label) => {
     renderWithAuth(<AppRoutes />, fakeAuth({ role: 'admin' }), path)
-    expect(screen.getByRole('heading', { level: 1, name: label })).toBeInTheDocument()
+    // Most pages are loaded on demand, so wait for the heading.
+    expect(await screen.findByRole('heading', { level: 1, name: label })).toBeInTheDocument()
   })
 
   it('moves between pages from the menu', async () => {
@@ -44,7 +45,7 @@ describe('app shell for a signed-in admin', () => {
     renderWithAuth(<AppRoutes />, fakeAuth({ role: 'admin' }))
     const nav = screen.getByRole('navigation', { name: 'Menu chính' })
     await user.click(within(nav).getByRole('link', { name: 'Chi phí' }))
-    expect(screen.getByRole('heading', { level: 1, name: 'Chi phí' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Chi phí' })).toBeInTheDocument()
     expect(within(nav).getByRole('link', { name: 'Chi phí' })).toHaveAttribute('aria-current', 'page')
   })
 
