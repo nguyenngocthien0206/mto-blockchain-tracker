@@ -166,7 +166,8 @@ function HashCell({ value, color, label }: { value: string; color: string | null
       title={value}
       data-linked={color ? 'true' : undefined}
       aria-label={`${label} ${value.slice(0, 10)}`}
-      style={color ? { backgroundColor: color } : undefined}
+      // The highlight is a pale colour in both themes, so its text stays dark.
+      style={color ? { backgroundColor: color, color: '#0f172a' } : undefined}
       className="rounded px-1 font-mono text-xs text-slate-700"
     >
       {value.slice(0, 10)}

@@ -25,7 +25,7 @@ export function Modal({ title, onClose, children, footer, wide, busy }: ModalPro
 
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:items-center">
-      <div className="fixed inset-0 bg-slate-900/40" aria-hidden onClick={busy ? undefined : onClose} />
+      <div className="fixed inset-0 bg-black/40" aria-hidden onClick={busy ? undefined : onClose} />
       <div
         role="dialog"
         aria-modal="true"

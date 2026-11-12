@@ -41,10 +41,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex max-w-sm items-start gap-2 rounded-md bg-slate-900 px-3 py-2 text-sm text-white shadow-lg"
+            className="pointer-events-auto flex max-w-sm items-start gap-2 rounded-md bg-slate-800 px-3 py-2 text-sm text-slate-50 shadow-lg"
           >
             <span className="min-w-0 flex-1 break-words">{toast.text}</span>
-            <button type="button" aria-label="Đóng thông báo" onClick={() => dismiss(toast.id)} className="text-slate-300 hover:text-white">
+            <button type="button" aria-label="Đóng thông báo" onClick={() => dismiss(toast.id)} className="text-slate-400 hover:text-slate-50">
               <X className="size-4" aria-hidden />
             </button>
           </div>
