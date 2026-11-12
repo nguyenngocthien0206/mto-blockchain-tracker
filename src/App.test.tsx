@@ -5,6 +5,13 @@ import { AppRoutes } from './App'
 import { NAV_ITEMS } from './nav'
 import { fakeAuth, makeProfile, renderWithAuth } from './test/auth'
 
+vi.mock('./lib/ledgerApi', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./lib/ledgerApi')>()),
+  fetchLedger: vi.fn(async () => []),
+  fetchIntegrityChecks: vi.fn(async () => []),
+  fetchTamperBackups: vi.fn(async () => []),
+}))
+
 // Pages load data; keep everything empty here (each page has its own tests).
 vi.mock('./lib/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./lib/api')>()),
