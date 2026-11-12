@@ -1,9 +1,10 @@
-import { LogOut, Menu, Truck, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { LoaderCircle, LogOut, Menu, Truck, X } from 'lucide-react'
+import { Suspense, useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthContext'
 import { RoleBadge } from '../components/RoleBadge'
 import { ShipmentPicker } from '../components/ShipmentPicker'
+import { ThemeToggle } from '../components/ThemeToggle'
 import { RealtimeSync } from '../shipments/RealtimeSync'
 import type { Role } from '../lib/roles'
 import { NAV_GROUP_LABELS, visibleNavItems, type NavGroup } from '../nav'
@@ -64,11 +65,12 @@ function Brand() {
 function UserMenu() {
   const { profile, role, signOut } = useAuth()
   return (
-    <div className="ml-auto flex min-w-0 items-center gap-3">
+    <div className="ml-auto flex min-w-0 items-center gap-1 sm:gap-3">
       <div className="hidden min-w-0 text-right sm:block">
         <p className="truncate text-sm font-medium text-slate-800">{profile?.full_name || profile?.email}</p>
       </div>
       <RoleBadge role={role} />
+      <ThemeToggle />
       <button
         type="button"
         onClick={() => void signOut()}
@@ -103,7 +105,7 @@ export function AppLayout() {
         <div className="fixed inset-0 z-40 lg:hidden">
           <button
             type="button"
-            className="absolute inset-0 bg-slate-900/40"
+            className="absolute inset-0 bg-black/40"
             aria-label="Đóng menu"
             onClick={() => setDrawerOpen(false)}
           />
@@ -125,7 +127,7 @@ export function AppLayout() {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
+        <header className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-white px-4 py-3 sm:gap-3">
           <button
             type="button"
             className="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
@@ -141,7 +143,17 @@ export function AppLayout() {
         <main className="flex-1 px-4 py-6 sm:px-6">
           <div className="mx-auto max-w-6xl">
             <RealtimeSync />
-            <Outlet />
+            {/* Most pages load as their own chunk (App.tsx); this shows while one arrives. */}
+            <Suspense
+              fallback={
+                <p className="flex items-center gap-2 text-sm text-slate-500" role="status">
+                  <LoaderCircle className="size-4 animate-spin" aria-hidden />
+                  Đang tải trang...
+                </p>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </div>
         </main>
       </div>

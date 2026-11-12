@@ -12,7 +12,7 @@ export function ShipmentPicker() {
     <label className="flex min-w-0 items-center gap-2 text-sm">
       <span className="hidden shrink-0 text-slate-500 sm:inline">Lô hàng đang xem</span>
       <select
-        className="min-w-0 max-w-[14rem] rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-800 disabled:bg-slate-100 disabled:text-slate-400"
+        className="min-w-0 max-w-[10rem] rounded-md sm:max-w-[14rem] border border-slate-300 bg-white px-2 py-1.5 text-sm text-slate-800 disabled:bg-slate-100 disabled:text-slate-400"
         value={value}
         disabled={!hasShipments}
         onChange={(e) => select(e.target.value || null)}

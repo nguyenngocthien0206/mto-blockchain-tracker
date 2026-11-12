@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useState, type ReactElement } from 'react'
+import { lazy, useEffect, useState, type ComponentType, type ReactElement } from 'react'
 import { Route, Routes } from 'react-router'
 import { useAuth } from './auth/AuthContext'
 import { AuthProvider } from './auth/AuthProvider'
@@ -7,20 +7,26 @@ import { RequireRole } from './auth/RequireRole'
 import { AppLayout } from './layout/AppLayout'
 import { supabase } from './lib/supabase'
 import { navItemFor } from './nav'
-import { AccountsPage } from './pages/AccountsPage'
-import { DemoToolsPage } from './pages/DemoToolsPage'
-import { DocumentsPage } from './pages/DocumentsPage'
-import { FeesPage } from './pages/FeesPage'
-import { IntegrityPage } from './pages/IntegrityPage'
-import { LedgerPage } from './pages/LedgerPage'
 import { LoginPage } from './pages/LoginPage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import { OverviewPage } from './pages/OverviewPage'
 import { PendingApprovalPage } from './pages/PendingApprovalPage'
-import { ProgressPage } from './pages/ProgressPage'
-import { ShipmentCreatePage } from './pages/ShipmentCreatePage'
-import { ShipmentDetailPage } from './pages/ShipmentDetailPage'
 import { ShipmentsPage } from './pages/ShipmentsPage'
+
+// The first screens load with the app; the other pages are separate chunks,
+// fetched the first time they are opened (AppLayout shows a loading line).
+const named = <K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) =>
+  lazy(() => load().then((module) => ({ default: module[name] })))
+
+const AccountsPage = named(() => import('./pages/AccountsPage'), 'AccountsPage')
+const DemoToolsPage = named(() => import('./pages/DemoToolsPage'), 'DemoToolsPage')
+const DocumentsPage = named(() => import('./pages/DocumentsPage'), 'DocumentsPage')
+const FeesPage = named(() => import('./pages/FeesPage'), 'FeesPage')
+const IntegrityPage = named(() => import('./pages/IntegrityPage'), 'IntegrityPage')
+const LedgerPage = named(() => import('./pages/LedgerPage'), 'LedgerPage')
+const ProgressPage = named(() => import('./pages/ProgressPage'), 'ProgressPage')
+const ShipmentCreatePage = named(() => import('./pages/ShipmentCreatePage'), 'ShipmentCreatePage')
+const ShipmentDetailPage = named(() => import('./pages/ShipmentDetailPage'), 'ShipmentDetailPage')
 import { ConfigMissingScreen, LoadingScreen, ProfileErrorScreen } from './pages/StatusScreens'
 import { SelectedShipmentProvider } from './shipments/SelectedShipment'
 import { ToastProvider } from './components/Toasts'
