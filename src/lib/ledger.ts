@@ -100,6 +100,26 @@ const messages = {
 }
 
 /**
+ * The message for an issue, from its kind, seq and position. integrity_checks
+ * history keeps only those three (never block content), so the page rebuilds
+ * the sentence here; it is the same sentence verify_ledger writes.
+ */
+export function ledgerIssueMessage(issue: { kind: string; seq: number; position: number | null }): string {
+  switch (issue.kind) {
+    case 'hash_mismatch':
+      return messages.hashMismatch(issue.seq)
+    case 'broken_link':
+      return messages.brokenLink(issue.seq)
+    case 'bad_seq':
+      return messages.badSeq(issue.position ?? issue.seq)
+    case 'tail_missing':
+      return messages.tailMissing()
+    default:
+      return `Khối ${issue.seq}: ${issue.kind}`
+  }
+}
+
+/**
  * Check a chain of blocks. Input order does not matter; blocks are checked in
  * seq order. Pass savedHead (saved_ledger_head()) to detect a deleted last
  * block, which the chain alone cannot reveal.
