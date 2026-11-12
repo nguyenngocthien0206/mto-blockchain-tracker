@@ -2,7 +2,7 @@
 
 Web theo dõi kế hoạch logistics giữa công ty MTO và khách hàng theo dạng blockchain giả lập: xác nhận và khoá theo giai đoạn, thanh toán phí theo giai đoạn hoàn thành. Bài tập nhóm môn Quản trị vận tải đa phương thức.
 
-Đặc tả đầy đủ nằm ở [docs/SPEC.md](docs/SPEC.md). Ý tưởng blockchain trong app được giải thích ở [docs/BLOCKCHAIN.md](docs/BLOCKCHAIN.md); kịch bản test cho cả nhóm ở [docs/TEST-CASES.md](docs/TEST-CASES.md), kịch bản demo ở [docs/DEMO.md](docs/DEMO.md).
+Đặc tả đầy đủ nằm ở [docs/SPEC.md](docs/SPEC.md). Ý tưởng blockchain trong app được giải thích ở [docs/BLOCKCHAIN.md](docs/BLOCKCHAIN.md); kịch bản test chi tiết từ tạo tài khoản đến giao hàng ở [docs/TEST-SCENARIOS.md](docs/TEST-SCENARIOS.md) (bảng đánh dấu nhanh ở [docs/TEST-CASES.md](docs/TEST-CASES.md)), kịch bản demo ở [docs/DEMO.md](docs/DEMO.md).
 
 ## Yêu cầu
 
@@ -143,7 +143,7 @@ supabase/
   migrations/      bảng, RLS, sổ cái, RPC, Storage, Realtime, quyền gọi hàm
   tests.sql        kiểm thử quy tắc R1 đến R15, chạy trong SQL Editor
 scripts/           chạy test SQL trên máy bằng PGlite
-docs/              đặc tả, dữ liệu lô hàng mẫu, kịch bản demo (DEMO.md), kịch bản test (TEST-CASES.md), giải thích blockchain (BLOCKCHAIN.md)
+docs/              đặc tả, dữ liệu lô hàng mẫu, kịch bản demo (DEMO.md), kịch bản test chi tiết (TEST-SCENARIOS.md), bảng đánh dấu nhanh (TEST-CASES.md), giải thích blockchain (BLOCKCHAIN.md)
 vercel.json        cấu hình build và rewrite cho Vercel
 ```
 
