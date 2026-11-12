@@ -46,6 +46,23 @@ Chạy trên một dự án Supabase mới (ví dụ `mto-dev`):
 
 Trên máy, `npm run test:sql` chạy cùng các file đó trong PGlite với một bản giả lập phần auth, storage và quyền của Supabase (`scripts/pglite-supabase-stub.sql`). Dùng để kiểm tra nhanh trước khi chạy trên Supabase thật.
 
+## Triển khai lên Vercel (bản cho buổi demo)
+
+Dùng hai dự án Supabase gói Free: `mto-dev` để phát triển và tập, `mto-prod` cho bản trên Vercel.
+
+1. **Tạo `mto-prod`** trên supabase.com (gói Free, khu vực Singapore). Làm giống `mto-dev` ở mục "Cơ sở dữ liệu": tắt "Confirm email", chạy 10 file migration theo thứ tự, chạy `supabase/tests.sql` để chắc mọi dòng PASS.
+2. **Đưa code lên GitHub** (nhánh `main`).
+3. **Vercel** (gói Hobby): Add New > Project > Import repo. Framework tự nhận là Vite; `vercel.json` đã khai báo lệnh build, thư mục `dist` và rewrite mọi đường dẫn về `/index.html` (để mở thẳng `/progress` hay F5 không bị lỗi 404).
+4. **Environment Variables** của project Vercel: `VITE_SUPABASE_URL` và `VITE_SUPABASE_ANON_KEY` lấy từ `mto-prod` (Project Settings > API). Chỉ anon key. Bấm Deploy. Từ đây mỗi lần push nhánh `main` là Vercel tự deploy lại.
+5. **Ngay sau khi deploy**: mở link Vercel, tự đăng ký tài khoản đầu tiên để thành quản trị viên, rồi cho các thành viên đăng ký và cấp vai trò (MTO, khách hàng JINYU).
+6. **Nhập lô hàng mẫu** trên bản prod theo mục dưới, rồi tập theo [docs/DEMO.md](docs/DEMO.md).
+7. **Trước buổi demo**: mở dashboard Supabase của `mto-prod`. Dự án Free bị tạm dừng nếu 7 ngày không có hoạt động; nếu thấy "Paused" thì bấm Restore và đợi vài phút.
+
+## Bảo trì
+
+- **Dọn file mồ côi.** Nếu upload file lên Storage xong mà ghi chứng từ (`add_document`) bị lỗi, file nằm lại trong Storage mà không có dòng trong `document_files`. App không xoá file (Storage cấm xoá từ app). Quản trị viên vào dashboard Supabase > Storage > bucket `documents`, mở thư mục `{shipment_id}/{stage_id}`, đối chiếu với bảng `document_files` (cột `storage_path`), rồi xoá file không có dòng tương ứng.
+- **Cách khác để demo sửa lén** (ngoài trang Công cụ trình diễn): dashboard Supabase > Table Editor > `ledger_blocks`, sửa ô `content` của một khối rồi Save. Tài khoản quản trị dashboard bỏ qua RLS, giống kẻ có quyền quản trị cơ sở dữ liệu. Bấm Kiểm tra toàn vẹn sẽ thấy cả hai phía báo đỏ đúng khối đó. Nhớ sửa lại đúng nội dung cũ (hoặc dùng Công cụ trình diễn ngay từ đầu để có nút Khôi phục).
+
 ## Nhập lô hàng mẫu
 
 Số liệu lấy từ `docs/sample-shipment-A56FX30735.json`. Đăng nhập bằng tài khoản MTO, vào Lô hàng > Tạo lô hàng mới. Cần có sẵn một tài khoản khách hàng (công ty JINYU) đã được cấp vai trò.
@@ -120,16 +137,18 @@ src/
   shipments/       lấy dữ liệu (TanStack Query), lô đang chọn, Realtime, form và các mục của trang lô hàng
   documents/       tải chứng từ nhiều trang, khung xem, kiểm tra hash file
   progress/        thẻ giai đoạn: báo hoàn thành, xác nhận, từ chối, điều chỉnh
-  lib/             hàm tiện ích không phụ thuộc giao diện
+  ledger/          truy vấn sổ cái, lịch sử kiểm tra, khối bị sửa
+  lib/             hàm tiện ích không phụ thuộc giao diện (hash, quy tắc, định dạng, giao diện sáng tối)
 supabase/
   migrations/      bảng, RLS, sổ cái, RPC, Storage, Realtime, quyền gọi hàm
   tests.sql        kiểm thử quy tắc R1 đến R15, chạy trong SQL Editor
 scripts/           chạy test SQL trên máy bằng PGlite
-docs/              đặc tả và dữ liệu lô hàng mẫu
+docs/              đặc tả, dữ liệu lô hàng mẫu, kịch bản demo (DEMO.md)
+vercel.json        cấu hình build và rewrite cho Vercel
 ```
 
 ## Tiến độ
 
-Đã xong M0 (khung app), M1 (sổ cái phía trình duyệt), M2 (cơ sở dữ liệu), M3 (đăng ký, đăng nhập, cấp vai trò), M4 (lô hàng, form tạo lô, nhân bản, Tổng quan), M5 (chứng từ nhiều trang, tiến độ, cập nhật thời gian thực), M6 (chi phí, xác nhận thanh toán) và M7 (sổ cái, kiểm tra toàn vẹn hai phía, công cụ trình diễn). Còn M8: hoàn thiện giao diện điện thoại và chế độ tối, triển khai lên Vercel (SPEC mục 12).
+Đã xong cả 9 mốc M0 đến M8 của SPEC mục 12: khung app, sổ cái phía trình duyệt, cơ sở dữ liệu, đăng nhập và cấp vai trò, lô hàng, chứng từ và tiến độ có cập nhật thời gian thực, chi phí, sổ cái và kiểm tra toàn vẹn hai phía, công cụ trình diễn, giao diện điện thoại và chế độ sáng tối (nút ở thanh trên cùng). Việc còn lại là triển khai lên Vercel với `mto-prod` và tập theo [docs/DEMO.md](docs/DEMO.md).
 
-Test (`npm test`) không bao giờ kết nối Supabase, kể cả khi có `.env.local`: `vite.config.ts` để trống biến môi trường Supabase lúc chạy test. Hướng dẫn triển khai lên Vercel và mục "Nhập lô hàng mẫu" sẽ được thêm vào README ở các mốc tương ứng.
+Test (`npm test`) không bao giờ kết nối Supabase, kể cả khi có `.env.local`: `vite.config.ts` để trống biến môi trường Supabase lúc chạy test.
